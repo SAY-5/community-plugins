@@ -160,6 +160,14 @@ export const DefaultPatchesLayout = ({
               formData={formDataByPatch[patchName] ?? {}}
               onChange={({ formData: data }) => {
                 setIsValidating(true);
+                // B1: validate schema independently (not relying on liveValidate UI state)
+                // so isFormValid is always accurate regardless of whether the section has been blurred
+                const { errors: schemaErrors } = validator.validateFormData(
+                  data ?? {},
+                  schema,
+                );
+                const schemaValid = schemaErrors.length === 0;
+
                 validations(section)(data)
                   .then(validation => {
                     // Always surface async errors so custom fields show feedback
@@ -167,8 +175,8 @@ export const DefaultPatchesLayout = ({
                       ...prev,
                       [sectionKey]: validation as unknown as ErrorSchema,
                     }));
-                    const valid = !hasErrors(validation);
-                    handleChange(patchName, data ?? {}, valid);
+                    const asyncValid = !hasErrors(validation);
+                    handleChange(patchName, data ?? {}, asyncValid && schemaValid);
                   })
                   .finally(() => setIsValidating(false));
               }}
