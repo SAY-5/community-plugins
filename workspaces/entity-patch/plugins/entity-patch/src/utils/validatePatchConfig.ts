@@ -13,7 +13,31 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { PatchDefinition } from '../components/DefaultPatchesLayout/types';
+import { z } from 'zod';
+
+const patchSectionSchema = z
+  .object({
+    title: z.string().optional(),
+    description: z.string().optional(),
+    required: z.array(z.string()).optional(),
+    properties: z.record(z.string(), z.unknown()).optional(),
+    errorMessage: z
+      .object({ properties: z.record(z.string(), z.string()).optional() })
+      .passthrough()
+      .optional(),
+  })
+  .passthrough();
+
+const patchDefinitionSchema = z.object({
+  name: z.string().min(1, 'name must be a non-empty string'),
+  filter: z.unknown().optional(),
+  sections: z
+    .array(patchSectionSchema)
+    .min(1, 'at least one section is required'),
+  mapping: z.record(z.string(), z.string()).optional(),
+});
+
+const patchesSchema = z.array(patchDefinitionSchema);
 
 /**
  * Validates the entityPatch config block at startup.
@@ -22,43 +46,28 @@ import { PatchDefinition } from '../components/DefaultPatchesLayout/types';
  * runtime failures.
  */
 export function validatePatchConfig(patches: unknown[]): void {
-  const ids = new Set<string>();
+  const result = patchesSchema.safeParse(patches);
 
-  patches.forEach((patch, index) => {
-    const p = patch as Partial<PatchDefinition>;
-    const loc = `entityPatch.patches[${index}]`;
+  if (!result.success) {
+    const messages = result.error.issues
+      .map(issue => {
+        const path =
+          issue.path.length > 0
+            ? `entityPatch.patches[${issue.path.join('.')}]`
+            : 'entityPatch.patches';
+        return `  ${path}: ${issue.message}`;
+      })
+      .join('\n');
+    throw new Error(`entity-patch config errors:\n${messages}`);
+  }
 
-    if (!p.name || typeof p.name !== 'string') {
+  const seen = new Set<string>();
+  for (const patch of result.data) {
+    if (seen.has(patch.name)) {
       throw new Error(
-        `entity-patch config error: ${loc} is missing a required non-empty 'name' field.`,
+        `entity-patch config error: duplicate patch name '${patch.name}'. Each patch must have a unique name.`,
       );
     }
-
-    if (ids.has(p.name)) {
-      throw new Error(
-        `entity-patch config error: duplicate patch name '${p.name}' found at ${loc}. Each patch must have a unique name.`,
-      );
-    }
-    ids.add(p.name);
-
-    if (!Array.isArray(p.sections) || p.sections.length === 0) {
-      throw new Error(
-        `entity-patch config error: patch '${p.name}' at ${loc} must have at least one section.`,
-      );
-    }
-
-    p.sections.forEach((section, sIdx) => {
-      const sLoc = `${loc}.sections[${sIdx}]`;
-      if (!section || typeof section !== 'object') {
-        throw new Error(
-          `entity-patch config error: ${sLoc} in patch '${p.name}' is not a valid section object.`,
-        );
-      }
-      if (section.properties !== undefined && typeof section.properties !== 'object') {
-        throw new Error(
-          `entity-patch config error: ${sLoc}.properties in patch '${p.name}' must be an object.`,
-        );
-      }
-    });
-  });
+    seen.add(patch.name);
+  }
 }

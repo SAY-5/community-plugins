@@ -45,7 +45,6 @@ const entityPatchContextMenuItem =
         'entityPatch.patches',
       ) ?? []) as PatchDefinition[];
 
-      // B11: validate config at startup so misconfigured patches fail fast
       validatePatchConfig(patchesConfig);
 
       return originalFactory({

@@ -49,7 +49,6 @@ export const PatchEditDialog = ({
   const alertApi = useApi(alertApiRef);
   const [formData, setFormData] = useState<PatchesData>(initialData ?? {});
   const [isFormValid, setIsFormValid] = useState(true);
-  // B1: save is only allowed once the form has been dirtied AND is valid
   const [isDirty, setIsDirty] = useState(false);
 
   const handleSave = async () => {

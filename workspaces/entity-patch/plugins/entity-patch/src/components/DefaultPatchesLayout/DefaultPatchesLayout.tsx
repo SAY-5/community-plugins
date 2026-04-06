@@ -72,11 +72,9 @@ export const DefaultPatchesLayout = ({
 
   const [isValidating, setIsValidating] = useState(false);
 
-  // B1: track whether the user has made any change from initialData
   const [isDirty, setIsDirty] = useState(false);
   void isDirty; // exposed only via onChange options
 
-  // B3: track which sections have been blurred at least once to enable liveValidate
   const [touchedSections, setTouchedSections] = useState<Set<string>>(new Set());
 
   const handleChange = (
@@ -160,8 +158,7 @@ export const DefaultPatchesLayout = ({
               formData={formDataByPatch[patchName] ?? {}}
               onChange={({ formData: data }) => {
                 setIsValidating(true);
-                // B1: validate schema independently (not relying on liveValidate UI state)
-                // so isFormValid is always accurate regardless of whether the section has been blurred
+                // Validate schema independently of liveValidate so Save guard is always accurate.
                 const { errors: schemaErrors } = validator.validateFormData(
                   data ?? {},
                   schema,
@@ -181,7 +178,6 @@ export const DefaultPatchesLayout = ({
                   .finally(() => setIsValidating(false));
               }}
               onBlur={() => {
-                // B3: enable liveValidate for this section once the user has left a field
                 setTouchedSections(prev =>
                   prev.has(sectionKey)
                     ? prev

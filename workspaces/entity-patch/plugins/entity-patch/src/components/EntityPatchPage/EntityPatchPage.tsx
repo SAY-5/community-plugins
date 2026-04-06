@@ -58,7 +58,6 @@ export const EntityPatchPage = () => {
   // TODO: Pre-populate formData with current entity values once backend plugin is available.
   const [formData, setFormData] = useState<PatchesData>({});
   const [isValid, setIsValid] = useState(true);
-  // B1: save is only allowed once the user has made a change AND all changes are valid
   const [isDirty, setIsDirty] = useState(false);
 
   useEffect(() => {
@@ -112,7 +111,6 @@ export const EntityPatchPage = () => {
 
   return (
     <>
-      {/* B6 + B8: entity context header with back navigation */}
       <Box display="flex" alignItems="center" style={{ gap: 8, marginBottom: 16 }}>
         <ArrowBackIcon fontSize="small" color="action" />
         <EntityRefLink entityRef={entityRef} />
@@ -122,7 +120,6 @@ export const EntityPatchPage = () => {
         </Typography>
       </Box>
 
-      {/* B7: constrain form width for readability */}
       <Box style={{ maxWidth: 720, margin: '0 auto' }}>
         <DefaultPatchesLayout
           patches={patches}
