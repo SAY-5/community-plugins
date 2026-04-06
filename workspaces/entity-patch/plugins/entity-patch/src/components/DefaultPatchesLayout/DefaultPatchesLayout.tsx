@@ -72,9 +72,6 @@ export const DefaultPatchesLayout = ({
 
   const [isValidating, setIsValidating] = useState(false);
 
-  const [isDirty, setIsDirty] = useState(false);
-  void isDirty; // exposed only via onChange options
-
   const [touchedSections, setTouchedSections] = useState<Set<string>>(new Set());
 
   const handleChange = (
@@ -87,7 +84,6 @@ export const DefaultPatchesLayout = ({
       setFormDataByPatch(prevData => {
         const updatedData = { ...prevData, [patchId]: data };
         const isValid = Object.values(updatedValidity).every(Boolean);
-        setIsDirty(true);
         onChange(updatedData, { isValid, isDirty: true });
         return updatedData;
       });
