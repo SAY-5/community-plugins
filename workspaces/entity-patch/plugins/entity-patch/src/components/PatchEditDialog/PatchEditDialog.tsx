@@ -70,7 +70,12 @@ export const PatchEditDialog = ({
   };
 
   return (
-    <Dialog open onClose={() => dialog.close()} fullWidth maxWidth="lg">
+    <Dialog
+      open
+      onClose={() => dialog.close()}
+      PaperProps={{ style: { width: 720, maxWidth: '90vw' } }}
+    >
+      {' '}
       <DialogTitle>Edit Patch</DialogTitle>
       <ButtonIcon
         style={{ position: 'absolute', top: 8, right: 8 }}

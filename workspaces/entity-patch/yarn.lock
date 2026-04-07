@@ -1575,14 +1575,18 @@ __metadata:
     "@backstage/catalog-model": "backstage:^"
     "@backstage/cli": "backstage:^"
     "@backstage/errors": "backstage:^"
+    "@backstage/filter-predicates": "backstage:^"
     "@backstage/plugin-auth-backend": "backstage:^"
     "@backstage/plugin-auth-backend-module-guest-provider": "backstage:^"
     "@backstage/plugin-catalog-backend": "backstage:^"
+    "@backstage/plugin-catalog-backend-module-logs": "backstage:^"
     "@types/express": "npm:^4.17.6"
+    "@types/lodash": "npm:^4.14.0"
     "@types/supertest": "npm:^6.0.0"
     better-sqlite3: "npm:^9.0.0"
     express: "npm:^4.21.2"
     express-promise-router: "npm:^4.1.0"
+    lodash: "npm:^4.17.21"
     supertest: "npm:^7.0.0"
     zod: "npm:^3.0.0 || ^4.0.0"
   languageName: unknown
@@ -2816,6 +2820,17 @@ __metadata:
     zod-to-json-schema: "npm:^3.25.1"
     zod-validation-error: "npm:^4.0.2"
   checksum: 10/40b956e4feefce6955168d2800cc0942058a3e842ad891e22748a50f2886aae765a70aa72591dac05b0215b586d65139633bfbe39c6dd2c06bc6cbee699935aa
+  languageName: node
+  linkType: hard
+
+"@backstage/plugin-catalog-backend-module-logs@backstage:^::backstage=1.49.1&npm=0.1.20, @backstage/plugin-catalog-backend-module-logs@npm:^0.1.20":
+  version: 0.1.20
+  resolution: "@backstage/plugin-catalog-backend-module-logs@npm:0.1.20"
+  dependencies:
+    "@backstage/backend-plugin-api": "npm:^1.8.0"
+    "@backstage/plugin-catalog-backend": "npm:^3.5.0"
+    "@backstage/plugin-events-node": "npm:^0.4.20"
+  checksum: 10/0f603d6b1de74709401c1c5e08d1ca1a346779ba3e08dd0afe9c5d6f87eefe8abe9e81919749f0fb25d1c80963e1e0f02a92941fec5b1b72b52c28f9e9873cbd
   languageName: node
   linkType: hard
 
@@ -11259,6 +11274,13 @@ __metadata:
   dependencies:
     keyv: "npm:*"
   checksum: 10/8713da9382b9346d664866a6cab2f91b0fd479f61379af891303a618e9a2abad6f347adc38a0850540e3f2dad278427de24e7555339264fddb04d1d17d3b50e0
+  languageName: node
+  linkType: hard
+
+"@types/lodash@npm:^4.14.0":
+  version: 4.17.24
+  resolution: "@types/lodash@npm:4.17.24"
+  checksum: 10/0f2082565f60f9787eefc046edc38458054512be5a8b3584ef0bad5fd9e85d0ab55ec5a1fbfae1ed6ba015cf1f9e837d5fb4da1f99fc60b8f74b2a46146fb00f
   languageName: node
   linkType: hard
 
