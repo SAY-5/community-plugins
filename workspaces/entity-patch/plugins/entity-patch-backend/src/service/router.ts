@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 import Router from 'express-promise-router';
+import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import type {
   LoggerService,
@@ -82,6 +83,7 @@ export async function createRouter(options: RouterOptions) {
   }
 
   const router = Router();
+  router.use(express.json());
 
   router.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
