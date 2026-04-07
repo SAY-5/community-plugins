@@ -139,17 +139,20 @@ const catalogMockModule = createFrontendModule({
 
 // Register the built-in EntityNamePicker scaffolder field extension so that
 // patches using `ui:field: EntityNamePicker` work in the dev environment.
-// In production, the scaffolder plugin in the new frontend system should register
-// these automatically via FormFieldBlueprint once the alpha API stabilises.
-const entityNamePickerField = FormFieldBlueprint.make({
-  name: 'entity-name-picker',
-  params: {
-    field: async () =>
-      createFormField({
-        name: 'EntityNamePicker',
-        component: EntityNamePickerFieldExtension as any,
-      }),
-  },
+const entityNamePickerModule = createFrontendModule({
+  pluginId: 'scaffolder',
+  extensions: [
+    FormFieldBlueprint.make({
+      name: 'entity-name-picker',
+      params: {
+        field: async () =>
+          createFormField({
+            name: 'EntityNamePicker',
+            component: EntityNamePickerFieldExtension as any,
+          }),
+      },
+    }),
+  ],
 });
 
 createDevApp({
@@ -158,7 +161,7 @@ createDevApp({
     catalogPlugin,
     scaffolderPlugin,
     catalogMockModule,
-    entityNamePickerField,
+    entityNamePickerModule,
     // configMockModule,
   ],
 });

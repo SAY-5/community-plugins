@@ -65,7 +65,8 @@ const entityPatchContextMenuItem =
             title: 'Edit Patch',
             onClick: async () => {
               const formFields = await formFieldsApi.loadFormFields();
-              const { kind, namespace, name } = entity.metadata;
+              const { kind } = entity;
+              const { namespace, name } = entity.metadata;
               let initialData = {};
               try {
                 initialData = await patchClient.getInitialValues(

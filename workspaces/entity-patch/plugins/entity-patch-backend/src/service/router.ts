@@ -22,8 +22,9 @@ import type {
   AuthService,
   UserInfoService,
   DiscoveryService,
-  ConfigService,
+  RootConfigService,
 } from '@backstage/backend-plugin-api';
+import type { Config } from '@backstage/config';
 import { InputError, NotFoundError } from '@backstage/errors';
 import { CatalogClient } from '@backstage/catalog-client';
 import { stringifyEntityRef } from '@backstage/catalog-model';
@@ -38,7 +39,7 @@ export interface RouterOptions {
   auth: AuthService;
   userInfo: UserInfoService;
   discovery: DiscoveryService;
-  config: ConfigService;
+  config: RootConfigService;
 }
 
 const patchBodySchema = z.object({
@@ -58,10 +59,10 @@ export async function createRouter(options: RouterOptions) {
     const patches = config.getOptionalConfigArray('entityPatch.patches') ?? [];
     return Object.fromEntries(
       patches
-        .filter(p => p.has('mapping'))
-        .map(p => [
+        .filter((p: Config) => p.has('mapping'))
+        .map((p: Config) => [
           p.getString('name'),
-          p.get<Record<string, string>>('mapping'),
+          p.getOptional('mapping') as Record<string, string>,
         ]),
     );
   }
