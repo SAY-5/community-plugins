@@ -15,7 +15,7 @@
  */
 import { Progress, ResponseErrorPanel } from '@backstage/core-components';
 import {
-  alertApiRef,
+  toastApiRef,
   configApiRef,
   discoveryApiRef,
   fetchApiRef,
@@ -49,7 +49,7 @@ export const EntityPatchPage = () => {
   const configApi = useApi(configApiRef);
   const catalogApi = useApi(catalogApiRef);
   const formFieldsApi = useApi(formFieldsApiRef);
-  const alertApi = useApi(alertApiRef);
+  const toastApi = useApi(toastApiRef);
   const discoveryApi = useApi(discoveryApiRef);
   const fetchApi = useApi(fetchApiRef);
 
@@ -122,15 +122,16 @@ export const EntityPatchPage = () => {
           patchData as Record<string, unknown>,
         );
       }
-      alertApi.post({
-        message: 'Patch saved successfully.',
-        severity: 'success',
-        display: 'transient',
+      toastApi.post({
+        title: 'Patch saved successfully.',
+        status: 'success',
+        timeout: 5000,
       });
     } catch (err: any) {
-      alertApi.post({
-        message: `Failed to save patch: ${err?.message ?? 'Unknown error'}`,
-        severity: 'error',
+      toastApi.post({
+        title: 'Failed to save patch',
+        description: err?.message ?? 'Unknown error',
+        status: 'danger',
       });
     }
   };
