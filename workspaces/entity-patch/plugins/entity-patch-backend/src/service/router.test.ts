@@ -91,6 +91,28 @@ describe('GET /health', () => {
 describe('GET /values/:namespace/:kind/:name', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockStore.findByEntityRef.mockResolvedValue({});
+  });
+
+  it('returns raw DB data only when fillFromEntity param is absent', async () => {
+    mockStore.findByEntityRef.mockResolvedValueOnce({
+      'component-metadata': { description: 'stored description' },
+    });
+
+    const getEntityByRef = jest.fn();
+    (CatalogClient as jest.Mock).mockImplementation(() => ({ getEntityByRef }));
+
+    const app = await buildApp();
+    const res = await request(app)
+      .get('/values/default/component/payments-api')
+      .set('Authorization', mockCredentials.user.header());
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      'component-metadata': { description: 'stored description' },
+    });
+    // No catalog lookup in raw mode
+    expect(getEntityByRef).not.toHaveBeenCalled();
   });
 
   it('returns catalog values merged with empty DB overlay when entity exists', async () => {
@@ -100,7 +122,7 @@ describe('GET /values/:namespace/:kind/:name', () => {
 
     const app = await buildApp();
     const res = await request(app)
-      .get('/values/default/component/payments-api')
+      .get('/values/default/component/payments-api?fillFromEntity=true')
       .set('Authorization', mockCredentials.user.header());
     expect(res.status).toBe(200);
     expect(res.body['component-metadata']).toMatchObject({
@@ -116,7 +138,7 @@ describe('GET /values/:namespace/:kind/:name', () => {
 
     const app = await buildApp();
     const res = await request(app)
-      .get('/values/default/component/unknown')
+      .get('/values/default/component/unknown?fillFromEntity=true')
       .set('Authorization', mockCredentials.user.header());
 
     expect(res.status).toBe(404);
@@ -168,7 +190,7 @@ describe('GET /values/:namespace/:kind/:name', () => {
     app.use(router);
 
     const res = await request(app)
-      .get('/values/default/group/guests')
+      .get('/values/default/group/guests?fillFromEntity=true')
       .set('Authorization', mockCredentials.user.header());
 
     expect(res.status).toBe(200);

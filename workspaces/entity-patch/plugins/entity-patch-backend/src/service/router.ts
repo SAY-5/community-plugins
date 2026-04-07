@@ -91,18 +91,36 @@ export async function createRouter(options: RouterOptions) {
 
   /**
    * GET /values/:namespace/:kind/:name
-   * Returns initial form values for patches that match this entity's kind.
-   * Catalog values (via mapping) are merged with any DB overlay,
-   * DB overlay taking precedence.
+   *
+   * Returns patch data for an entity.
+   *
+   * By default returns **raw DB-stored data only** — only patches that have
+   * been explicitly saved are included.
+   *
+   * Pass `?fillFromEntity=true` to also extract current catalog field values
+   * via the configured mapping and merge them as a base (DB data takes
+   * precedence). This is the mode used by the frontend form to pre-populate
+   * fields from the entity's current state.
    */
   router.get('/values/:namespace/:kind/:name', async (req, res) => {
     const { namespace, kind, name } = req.params;
+    const fillFromEntity = req.query.fillFromEntity === 'true';
     const credentials = await httpAuth.credentials(req, {
       allow: ['user', 'service'],
     });
 
     const entityRef = stringifyEntityRef({ kind, namespace, name });
 
+    const dbOverlay = await store.findByEntityRef(entityRef);
+
+    if (!fillFromEntity) {
+      // Raw mode: return only what's stored in the DB, no catalog lookup
+      logger.debug('Returning raw patch data', { entityRef });
+      res.json(dbOverlay);
+      return;
+    }
+
+    // fillFromEntity mode: merge catalog field values with DB overlay
     const { token } = await auth.getPluginRequestToken({
       onBehalfOf: credentials,
       targetPluginId: 'catalog',
@@ -124,8 +142,6 @@ export async function createRouter(options: RouterOptions) {
       catalogValues[patchName] = extractEntityValues(entity, mapping);
     }
 
-    const dbOverlay = await store.findByEntityRef(entityRef);
-
     // Merge: catalog values as base, DB overlay on top per patch
     const merged: Record<string, Record<string, unknown>> = {
       ...catalogValues,
@@ -136,7 +152,7 @@ export async function createRouter(options: RouterOptions) {
       }
     }
 
-    logger.debug('Returning initial values', { entityRef });
+    logger.debug('Returning entity-filled values', { entityRef });
     res.json(merged);
   });
 
