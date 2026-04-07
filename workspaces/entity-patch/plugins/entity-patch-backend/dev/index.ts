@@ -18,16 +18,19 @@
  * Local development backend for entity-patch-backend.
  *
  * Run with:  yarn workspace @backstage-community/plugin-entity-patch-backend start
+ *   or via:  yarn start  (from the workspace root, runs alongside the frontend)
  *
- * The backend will read app-config.yaml from the workspace root and expose
- * the plugin at http://localhost:7007/api/entity-patch
+ * The backend reads app-config.yaml from the workspace root and exposes the
+ * plugin at http://localhost:7007/api/entity-patch
+ *
+ * The catalog is populated from examples/entities.yaml and examples/org.yaml
+ * using an in-memory SQLite database — no external services required.
  *
  * Useful endpoints:
  *   GET  /api/entity-patch/health
- *   GET  /api/entity-patch/values/:namespace/:kind/:name
- *   POST /api/entity-patch/patches/:namespace/:kind/:name
- *
- * Authentication uses the guest provider, so no token is required in dev.
+ *   GET  /api/entity-patch/values/default/component/payments-api
+ *   GET  /api/entity-patch/values/default/group/platform-team
+ *   POST /api/entity-patch/patches/default/component/payments-api
  */
 
 import { createBackend } from '@backstage/backend-defaults';

@@ -1580,6 +1580,7 @@ __metadata:
     "@backstage/plugin-catalog-backend": "backstage:^"
     "@types/express": "npm:^4.17.6"
     "@types/supertest": "npm:^6.0.0"
+    better-sqlite3: "npm:^9.0.0"
     express: "npm:^4.21.2"
     express-promise-router: "npm:^4.1.0"
     supertest: "npm:^7.0.0"
@@ -13357,6 +13358,17 @@ __metadata:
     node-gyp: "npm:latest"
     prebuild-install: "npm:^7.1.1"
   checksum: 10/63b943e5431ee2fed02796aa2bb452f19d08340bfcfee555c4865414d89262964b3b3e55324c5c5a0628247808b0ea25a357a62872a5e017455af6938b9a619a
+  languageName: node
+  linkType: hard
+
+"better-sqlite3@npm:^9.0.0":
+  version: 9.6.0
+  resolution: "better-sqlite3@npm:9.6.0"
+  dependencies:
+    bindings: "npm:^1.5.0"
+    node-gyp: "npm:latest"
+    prebuild-install: "npm:^7.1.1"
+  checksum: 10/06b3d95221071a06c2e22a9746d9b7049c0bce7962e5e3290ccf088fffbf4d4d52868f0d98b8ae2565fe33b1adab89823145f23c6f6eb63ecc4fc1b883f9082c
   languageName: node
   linkType: hard
 
