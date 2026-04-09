@@ -1564,7 +1564,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@backstage-community/plugin-catalog-backend-module-entity-patch@workspace:plugins/catalog-backend-module-entity-patch":
+"@backstage-community/plugin-catalog-backend-module-entity-patch@workspace:^, @backstage-community/plugin-catalog-backend-module-entity-patch@workspace:plugins/catalog-backend-module-entity-patch":
   version: 0.0.0-use.local
   resolution: "@backstage-community/plugin-catalog-backend-module-entity-patch@workspace:plugins/catalog-backend-module-entity-patch"
   dependencies:
@@ -1587,6 +1587,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@backstage-community/plugin-entity-patch-backend@workspace:plugins/entity-patch-backend"
   dependencies:
+    "@backstage-community/plugin-catalog-backend-module-entity-patch": "workspace:^"
     "@backstage/backend-defaults": "npm:^0.16.0"
     "@backstage/backend-plugin-api": "npm:^1.8.0"
     "@backstage/backend-test-utils": "npm:^1.11.1"
