@@ -110,6 +110,7 @@ describe('EntityPatchProcessor', () => {
       nodeFetch.mockResolvedValue({
         ok: true,
         status: 200,
+        headers: { get: (h: string) => (h === 'etag' ? '"etag-abc"' : null) },
         json: async () => ({
           'component-metadata': {
             description: 'new description from patch',
@@ -131,16 +132,20 @@ describe('EntityPatchProcessor', () => {
       expect((result.spec as any).lifecycle).toBe('production');
       // original entity is not mutated
       expect(mockComponentEntity.metadata.description).toBe('old description');
+      // ETag stored in cache
+      expect(mockCache.set).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ etag: '"etag-abc"' }),
+      );
     });
 
-    it('uses cache on second call and does not hit the API again', async () => {
+    it('uses cached data and sends If-None-Match when server returns 304', async () => {
       const cachedData = {
-        data: {
-          'component-metadata': { description: 'cached description' },
-        },
-        cachedAt: Date.now(),
+        data: { 'component-metadata': { description: 'cached description' } },
+        etag: '"etag-abc"',
       };
       mockCache.get.mockResolvedValue(cachedData);
+      nodeFetch.mockResolvedValue({ ok: false, status: 304 });
 
       const processor = makeProcessor();
       const result = await processor.preProcessEntity(
@@ -152,21 +157,24 @@ describe('EntityPatchProcessor', () => {
       );
 
       expect(result.metadata.description).toBe('cached description');
-      expect(nodeFetch).not.toHaveBeenCalled();
+      // API was still called (with If-None-Match) but no cache.set because data unchanged
+      expect(nodeFetch).toHaveBeenCalledTimes(1);
+      const callHeaders = nodeFetch.mock.calls[0][1].headers;
+      expect(callHeaders['If-None-Match']).toBe('"etag-abc"');
+      expect(mockCache.set).not.toHaveBeenCalled();
     });
 
-    it('re-fetches when cache entry is expired', async () => {
-      const staleData = {
-        data: {
-          'component-metadata': { description: 'stale' },
-        },
-        cachedAt: Date.now() - 60 * 60 * 1000, // 1 hour ago — beyond 30 min TTL
+    it('re-fetches and updates cache when ETag changes (data modified)', async () => {
+      const cachedData = {
+        data: { 'component-metadata': { description: 'old cached' } },
+        etag: '"etag-old"',
       };
-      mockCache.get.mockResolvedValue(staleData);
+      mockCache.get.mockResolvedValue(cachedData);
 
       nodeFetch.mockResolvedValue({
         ok: true,
         status: 200,
+        headers: { get: (h: string) => (h === 'etag' ? '"etag-new"' : null) },
         json: async () => ({
           'component-metadata': { description: 'refreshed' },
         }),
@@ -183,7 +191,10 @@ describe('EntityPatchProcessor', () => {
 
       expect(result.metadata.description).toBe('refreshed');
       expect(nodeFetch).toHaveBeenCalledTimes(1);
-      expect(mockCache.set).toHaveBeenCalledTimes(1);
+      expect(mockCache.set).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ etag: '"etag-new"' }),
+      );
     });
 
     it('returns entity unchanged on API 404 (no patch data saved)', async () => {
@@ -224,6 +235,7 @@ describe('EntityPatchProcessor', () => {
       nodeFetch.mockResolvedValue({
         ok: true,
         status: 200,
+        headers: { get: (h: string) => (h === 'etag' ? '"etag-xyz"' : null) },
         json: async () => ({
           'component-metadata': {
             description: 'patched',
@@ -243,6 +255,176 @@ describe('EntityPatchProcessor', () => {
 
       expect(result.metadata.description).toBe('patched');
       expect((result.metadata as any).unmappedField).toBeUndefined();
+    });
+    it('skips relation-mapped fields in preProcessEntity (they are handled in postProcessEntity)', async () => {
+      const relationsConfig: JsonObject = {
+        entityPatch: {
+          relations: [
+            { name: 'designer', forward: 'hasDesigner', reverse: 'designerOn' },
+          ],
+          patches: [
+            {
+              name: 'component-metadata',
+              filter: { kind: 'component' },
+              mapping: {
+                description: 'metadata.description',
+                designers: 'relations.hasDesigner',
+              },
+              sections: [
+                {
+                  properties: {
+                    description: { type: 'string' },
+                    designers: { type: 'array' },
+                  },
+                },
+              ],
+            },
+          ],
+        } as unknown as JsonObject,
+      };
+      nodeFetch.mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: { get: (h: string) => (h === 'etag' ? '"etag-rel"' : null) },
+        json: async () => ({
+          'component-metadata': {
+            description: 'patched description',
+            designers: ['user:default/alice'],
+          },
+        }),
+      });
+
+      const processor = makeProcessor(relationsConfig);
+      const result = await processor.preProcessEntity(
+        mockComponentEntity,
+        {} as any,
+        () => {},
+        {} as any,
+        mockCache as any,
+      );
+
+      expect(result.metadata.description).toBe('patched description');
+      // relation field must NOT be written as a scalar path
+      expect((result as any).relations).toBeUndefined();
+    });
+  });
+
+  describe('postProcessEntity', () => {
+    const groupEntity: Entity = {
+      apiVersion: 'backstage.io/v1alpha1',
+      kind: 'Group',
+      metadata: { name: 'my-team', namespace: 'default' },
+      spec: { type: 'team', children: [] },
+    };
+
+    const relationsConfig: JsonObject = {
+      entityPatch: {
+        relations: [
+          { name: 'designer', forward: 'hasDesigner', reverse: 'designerOn' },
+          { name: 'techLead', forward: 'hasTechLead', reverse: 'techLeadOf' },
+        ],
+        patches: [
+          {
+            name: 'team-roles',
+            filter: { kind: 'group' },
+            mapping: {
+              designers: 'relations.hasDesigner',
+              techLeads: 'relations.hasTechLead',
+            },
+            sections: [
+              {
+                properties: {
+                  designers: { type: 'array' },
+                  techLeads: { type: 'array' },
+                },
+              },
+            ],
+          },
+        ],
+      } as unknown as JsonObject,
+    };
+
+    it('emits forward and reverse relations for each stored ref', async () => {
+      nodeFetch.mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: { get: (h: string) => (h === 'etag' ? '"etag-team"' : null) },
+        json: async () => ({
+          'team-roles': {
+            designers: ['user:default/alice', 'user:default/bob'],
+          },
+        }),
+      });
+
+      const emitted: any[] = [];
+      const emit = (result: any) => emitted.push(result);
+
+      const processor = makeProcessor(relationsConfig);
+      await processor.postProcessEntity(
+        groupEntity,
+        {} as any,
+        emit,
+        mockCache as any,
+      );
+
+      expect(emitted).toHaveLength(4); // 2 refs × 2 directions
+      expect(emitted).toContainEqual(
+        expect.objectContaining({
+          type: 'relation',
+          relation: expect.objectContaining({
+            type: 'hasDesigner',
+            source: expect.objectContaining({ name: 'my-team' }),
+            target: expect.objectContaining({ name: 'alice' }),
+          }),
+        }),
+      );
+      expect(emitted).toContainEqual(
+        expect.objectContaining({
+          type: 'relation',
+          relation: expect.objectContaining({
+            type: 'designerOn',
+            source: expect.objectContaining({ name: 'alice' }),
+            target: expect.objectContaining({ name: 'my-team' }),
+          }),
+        }),
+      );
+    });
+
+    it('emits nothing when no patch data is saved', async () => {
+      nodeFetch.mockResolvedValue({ ok: false, status: 404 });
+
+      const emitted: any[] = [];
+      const processor = makeProcessor(relationsConfig);
+      await processor.postProcessEntity(
+        groupEntity,
+        {} as any,
+        (r: any) => emitted.push(r),
+        mockCache as any,
+      );
+
+      expect(emitted).toHaveLength(0);
+    });
+
+    it('returns entity unchanged and emits nothing when no patches match', async () => {
+      nodeFetch.mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: { get: (h: string) => (h === 'etag' ? '"etag-x"' : null) },
+        json: async () => ({
+          'team-roles': { designers: ['user:default/alice'] },
+        }),
+      });
+
+      const emitted: any[] = [];
+      const processor = makeProcessor(relationsConfig);
+      await processor.postProcessEntity(
+        mockComponentEntity, // kind: Component — does not match group filter
+        {} as any,
+        (r: any) => emitted.push(r),
+        mockCache as any,
+      );
+
+      expect(emitted).toHaveLength(0);
     });
   });
 });
