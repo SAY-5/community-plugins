@@ -23,10 +23,10 @@ const patchSectionSchema = z
     properties: z.record(z.string(), z.unknown()).optional(),
     errorMessage: z
       .object({ properties: z.record(z.string(), z.string()).optional() })
-      .passthrough()
+      .loose()
       .optional(),
   })
-  .passthrough();
+  .loose();
 
 const patchDefinitionSchema = z.object({
   name: z.string().min(1, 'name must be a non-empty string'),
