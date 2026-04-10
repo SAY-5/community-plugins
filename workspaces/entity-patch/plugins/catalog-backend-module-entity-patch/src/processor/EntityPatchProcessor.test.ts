@@ -139,6 +139,59 @@ describe('EntityPatchProcessor', () => {
       );
     });
 
+    it('applies bracket-notation annotation paths like metadata.annotations["pagerduty.com/integration-key"]', async () => {
+      const pagerdutyConfig = {
+        entityPatch: {
+          patches: [
+            {
+              name: 'service-oncall',
+              filter: { kind: 'component' },
+              mapping: {
+                pagerdutyKey:
+                  'metadata.annotations["pagerduty.com/integration-key"]',
+                runbook: 'metadata.annotations["backstage.io/runbook-url"]',
+              },
+              sections: [{ title: 'On-Call', properties: {} }],
+            },
+          ],
+        },
+      };
+
+      nodeFetch.mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: { get: (h: string) => (h === 'etag' ? '"etag-pd"' : null) },
+        json: async () => ({
+          'service-oncall': {
+            pagerdutyKey: 'abcdef1234567890abcdef1234567890',
+            runbook: 'https://example.com/runbook',
+          },
+        }),
+      });
+
+      const processor = makeProcessor(pagerdutyConfig as unknown as JsonObject);
+      const result = await processor.preProcessEntity(
+        mockComponentEntity,
+        {} as any,
+        () => {},
+        {} as any,
+        mockCache as any,
+      );
+
+      expect(
+        (result.metadata.annotations as Record<string, string>)[
+          'pagerduty.com/integration-key'
+        ],
+      ).toBe('abcdef1234567890abcdef1234567890');
+      expect(
+        (result.metadata.annotations as Record<string, string>)[
+          'backstage.io/runbook-url'
+        ],
+      ).toBe('https://example.com/runbook');
+      // original entity is not mutated
+      expect(mockComponentEntity.metadata.annotations).toBeUndefined();
+    });
+
     it('uses cached data and sends If-None-Match when server returns 304', async () => {
       const cachedData = {
         data: { 'component-metadata': { description: 'cached description' } },
