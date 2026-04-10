@@ -190,7 +190,9 @@ export class EntityPatchProcessor implements CatalogProcessor {
       });
 
       const baseUrl = await this.discovery.getBaseUrl('entity-patch');
-      const url = `${baseUrl}/values/${encodeURIComponent(namespace)}/${encodeURIComponent(kind)}/${encodeURIComponent(name)}`;
+      const url = `${baseUrl}/values/${encodeURIComponent(
+        namespace,
+      )}/${encodeURIComponent(kind)}/${encodeURIComponent(name)}`;
 
       const headers: Record<string, string> = {
         Authorization: `Bearer ${token}`,

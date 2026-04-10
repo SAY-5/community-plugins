@@ -14,7 +14,10 @@
  * limitations under the License.
  */
 
-import { evaluateFilterPredicate, FilterPredicate } from '@backstage/filter-predicates';
+import {
+  evaluateFilterPredicate,
+  FilterPredicate,
+} from '@backstage/filter-predicates';
 import { Entity } from '@backstage/catalog-model';
 import { PatchDefinition } from '../components/DefaultPatchesLayout/types';
 

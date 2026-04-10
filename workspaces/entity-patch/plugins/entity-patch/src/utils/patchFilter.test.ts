@@ -138,7 +138,6 @@ describe('buildMenuFilter', () => {
     // department type matches neither patch — menu must be hidden
     expect(filter(departmentGroup)).toBe(false);
   });
-
 });
 
 // ---------------------------------------------------------------------------

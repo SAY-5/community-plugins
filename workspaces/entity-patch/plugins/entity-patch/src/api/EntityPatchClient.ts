@@ -51,11 +51,15 @@ export class EntityPatchClient {
   ): Promise<PatchesData> {
     const base = await this.baseUrl();
     const response = await this.fetchApi.fetch(
-      `${base}/values/${encodeURIComponent(namespace)}/${encodeURIComponent(kind)}/${encodeURIComponent(name)}?fillFromEntity=true`,
+      `${base}/values/${encodeURIComponent(namespace)}/${encodeURIComponent(
+        kind,
+      )}/${encodeURIComponent(name)}?fillFromEntity=true`,
     );
     if (!response.ok) {
       throw new Error(
-        `Failed to fetch initial values (${response.status}): ${await response.text()}`,
+        `Failed to fetch initial values (${
+          response.status
+        }): ${await response.text()}`,
       );
     }
     return response.json();
@@ -79,7 +83,9 @@ export class EntityPatchClient {
     }
     const base = await this.baseUrl();
     const response = await this.fetchApi.fetch(
-      `${base}/patches/${encodeURIComponent(namespace)}/${encodeURIComponent(kind)}/${encodeURIComponent(name)}`,
+      `${base}/patches/${encodeURIComponent(namespace)}/${encodeURIComponent(
+        kind,
+      )}/${encodeURIComponent(name)}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

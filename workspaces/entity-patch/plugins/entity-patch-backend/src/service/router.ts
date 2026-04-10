@@ -218,7 +218,9 @@ export async function createRouter(options: RouterOptions) {
     const parsed = patchBodySchema.safeParse(req.body);
     if (!parsed.success) {
       throw new InputError(
-        `Invalid request body: ${parsed.error.issues.map(i => i.message).join(', ')}`,
+        `Invalid request body: ${parsed.error.issues
+          .map(i => i.message)
+          .join(', ')}`,
       );
     }
 
