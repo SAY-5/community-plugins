@@ -1649,6 +1649,7 @@ __metadata:
   dependencies:
     "@backstage-community/cli": "portal:./workspaces/repo-tools/packages/cli"
     "@backstage/cli": "npm:^0.32.0"
+    "@backstage/types": "npm:^1.2.2"
     "@changesets/parse": "npm:^0.4.0"
     "@manypkg/get-packages": "npm:^2.2.2"
     "@octokit/rest": "npm:^20.1.1"
