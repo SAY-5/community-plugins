@@ -67,6 +67,10 @@ interface PatchConfig {
   sectionProperties: Record<string, unknown>;
 }
 
+/**
+ * Options for constructing EntityPatchProcessor.
+ * @public
+ */
 export interface EntityPatchProcessorOptions {
   logger: LoggerService;
   discovery: DiscoveryService;

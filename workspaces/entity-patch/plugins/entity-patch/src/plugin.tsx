@@ -120,6 +120,11 @@ const entityPatchPage = PageBlueprint.make({
   },
 });
 
+/**
+ * The Entity Patch plugin for Backstage, which provides functionality to create and manage patches for entities in the Backstage catalog.
+ *
+ * @public
+ */
 export const entityPatchPlugin = createFrontendPlugin({
   pluginId: 'entity-patch',
   extensions: [entityPatchContextMenuItem, entityPatchPage],

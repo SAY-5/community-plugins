@@ -15,16 +15,12 @@
   "license": "Apache-2.0",
   "exports": {
     ".": "./src/index.ts",
-    "./package.json": "./package.json",
-    "./alpha": "./src/alpha.ts"
+    "./package.json": "./package.json"
   },
   "typesVersions": {
     "*": {
       "package.json": [
         "package.json"
-      ],
-      "alpha": [
-        "src/alpha.ts"
       ]
     }
   },
