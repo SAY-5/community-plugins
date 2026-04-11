@@ -4,7 +4,11 @@
   "description": "Backend plugin for entity-patch: stores and retrieves form-level entity patches via a REST API.",
   "backstage": {
     "role": "backend-plugin",
-    "pluginId": "entity-patch"
+    "pluginId": "entity-patch",
+    "pluginPackages": [
+      "@backstage-community/plugin-entity-patch",
+      "@backstage-community/plugin-entity-patch-backend"
+    ]
   },
   "homepage": "https://github.com/backstage/community-plugins/tree/main/workspaces/entity-patch/plugins/entity-patch-backend",
   "repository": {
