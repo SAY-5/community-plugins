@@ -30,20 +30,19 @@
     "postpack": "backstage-cli package postpack"
   },
   "dependencies": {
+    "@backstage-community/plugin-entity-patch-common": "workspace:^",
     "@backstage/backend-plugin-api": "backstage:^",
     "@backstage/catalog-model": "backstage:^",
     "@backstage/config": "backstage:^",
     "@backstage/filter-predicates": "backstage:^",
     "@backstage/plugin-catalog-node": "backstage:^",
     "@backstage/types": "backstage:^",
-    "lodash": "^4.17.21",
-    "node-fetch": "^2.6.7"
+    "lodash": "^4.17.21"
   },
   "devDependencies": {
     "@backstage/backend-test-utils": "backstage:^",
     "@backstage/cli": "backstage:^",
-    "@types/lodash": "^4.14.0",
-    "@types/node-fetch": "^2.6.0"
+    "@types/lodash": "^4.14.0"
   },
   "files": [
     "dist"
